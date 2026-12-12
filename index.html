@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>§• STAY · Check-in del clan</title>
+<link rel="icon" href="logo.jpg">
+<meta property="og:title" content="§• STAY · Check-in del clan">
+<meta property="og:description" content="Marca tu asistencia a la dinámica o sala.">
+<meta property="og:image" content="logo.jpg">
+<style>
+/* ===== COLORES Y CURVAS ===== */
+:root{
+  --fondo:#03040c;
+  --hielo:#8fd3ff;
+  --violeta:#8a5cff;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:#e8eaff;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh}
+
+/* ===== INTRO (capa a pantalla completa) ===== */
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden}
+#fondo{position:absolute;inset:0;background:var(--fondo)}
+#luz{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(138,92,255,.35),rgba(138,92,255,0) 55%)}
+.linea{position:absolute;top:50%;height:1px;width:50%;background:linear-gradient(90deg,rgba(143,211,255,0),rgba(143,211,255,.8));opacity:0;transform:scaleX(0)}
+.linea.izq{left:0;transform-origin:100% 50%}
+.linea.der{right:0;transform-origin:0 50%;background:linear-gradient(270deg,rgba(143,211,255,0),rgba(143,211,255,.8))}
+#pulso{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 16px 5px var(--hielo);opacity:0}
+#escena{position:relative;width:min(78vw,78vh,420px);width:min(78vw,78dvh,420px);aspect-ratio:1;will-change:transform}
+.esquina{position:absolute;width:22px;height:22px;border:solid var(--hielo);opacity:0}
+.esquina.a{left:-14px;top:-14px;border-width:2px 0 0 2px}
+.esquina.b{right:-14px;top:-14px;border-width:2px 2px 0 0}
+.esquina.c{left:-14px;bottom:-14px;border-width:0 0 2px 2px}
+.esquina.d{right:-14px;bottom:-14px;border-width:0 2px 2px 0}
+#halo{position:absolute;inset:-12%;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(143,211,255,.28),rgba(138,92,255,.18) 40%,rgba(138,92,255,0) 65%)}
+#capa{position:absolute;inset:0;overflow:hidden;clip-path:circle(0% at 50% 50%);-webkit-clip-path:circle(0% at 50% 50%)}
+#logoIntro{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.15)}
+#vineta{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(3,4,12,0) 50%,rgba(3,4,12,.55) 62%,var(--fondo) 71%)}
+#escaneo{position:absolute;left:0;right:0;top:0;height:2px;background:var(--hielo);box-shadow:0 0 12px 2px var(--hielo);opacity:0}
+#barrido{position:absolute;top:-20%;bottom:-20%;left:0;width:38%;opacity:0;transform:translateX(-160%) skewX(-18deg);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(220,240,255,.55),rgba(255,255,255,0))}
+#onda{position:absolute;inset:4%;border-radius:50%;border:2px solid var(--hielo);opacity:0}
+/* Crystal Awakening */
+#hielo{position:absolute;inset:0;width:100%;height:100%}
+#ondaHielo{position:absolute;left:50%;top:50%;width:min(78vw,420px);aspect-ratio:1;margin-left:calc(min(78vw,420px)/-2);margin-top:calc(min(78vw,420px)/-2);border-radius:50%;
+  border:1.5px solid rgba(200,235,255,.75);box-shadow:0 0 28px rgba(143,211,255,.35),inset 0 0 36px rgba(143,211,255,.25);opacity:0}
+.chispa{position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#eaf8ff;box-shadow:0 0 6px 2px rgba(143,211,255,.8);opacity:0}
+#copo{position:absolute;left:20%;top:20%;width:60%;height:60%;opacity:0;overflow:visible}
+.rama{fill:none;stroke:#d6f1ff;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#anillo{position:absolute;inset:0;border-radius:50%;opacity:0;box-shadow:0 0 0 2px rgba(143,211,255,.35),0 0 40px rgba(110,90,255,.35)}
+/* Piezas y capas de las intros alternativas */
+.pieza{position:absolute;inset:0;background:url(logo.jpg) center/cover no-repeat;will-change:transform,opacity;opacity:0;
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 72%);mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 72%)}
+#completo,#revelado{position:absolute;inset:0;background:url(logo.jpg) center/cover no-repeat;opacity:0;
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 72%);mask:radial-gradient(circle at 50% 50%,#000 58%,transparent 72%)}
+#destello{position:absolute;inset:-10%;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(143,211,255,.55),rgba(143,211,255,0) 55%)}
+.rayo{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--hielo);opacity:0;transform:scaleX(0)}
+/* Botones de la intro */
+#saltar{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:44px;padding:0 22px;border-radius:999px;
+  border:1px solid rgba(143,211,255,.35);background:rgba(3,4,12,.4);color:#cfe6ff;font:inherit;font-size:12px;letter-spacing:.14em;cursor:pointer}
+#puerta{position:absolute;left:0;right:0;top:calc(50% + 40px);text-align:center;color:#cfe6ff;font-size:13px;letter-spacing:.22em;pointer-events:none}
+#puerta small{display:block;margin-top:8px;font-size:11px;letter-spacing:.08em;color:#7f93b3}
+#intro .ui{transition:opacity 300ms var(--ease-out)}
+
+/* ===== PÁGINA: logo arriba y formulario ===== */
+#pagina{opacity:0;transition:opacity 500ms var(--ease-out);max-width:700px;margin:0 auto;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+#pagina.dentro{opacity:1}
+#cabeza{display:flex;justify-content:center;margin-bottom:4px}
+#logoArriba{display:block;width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(143,211,255,.35),0 0 40px rgba(110,90,255,.35)}
+iframe{display:block;width:100%;min-height:720px;border:0;background:transparent}
+</style>
+</head>
+<body>
+
+<!-- ===== INTRO ANIMADA ===== -->
+<div id="intro">
+  <div id="fondo"></div>
+  <div id="luz"></div>
+  <div class="linea izq"></div><div class="linea der"></div>
+  <div id="escena">
+    <div class="esquina a"></div><div class="esquina b"></div><div class="esquina c"></div><div class="esquina d"></div>
+    <div id="halo"></div>
+    <div id="onda"></div>
+    <div id="capa">
+      <img id="logoIntro" src="logo.jpg" alt="" decoding="async">
+      <canvas id="hielo"></canvas>
+      <div id="barrido"></div>
+      <div id="vineta"></div>
+    </div>
+    <svg id="copo" viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(0)"><path class="rama" pathLength="1" d="M0 0 V-44 M0 -16 L-9 -26 M0 -16 L9 -26 M0 -29 L-6 -36 M0 -29 L6 -36"/></g><g transform="rotate(60)"><path class="rama" pathLength="1" d="M0 0 V-44 M0 -16 L-9 -26 M0 -16 L9 -26 M0 -29 L-6 -36 M0 -29 L6 -36"/></g><g transform="rotate(120)"><path class="rama" pathLength="1" d="M0 0 V-44 M0 -16 L-9 -26 M0 -16 L9 -26 M0 -29 L-6 -36 M0 -29 L6 -36"/></g><g transform="rotate(180)"><path class="rama" pathLength="1" d="M0 0 V-44 M0 -16 L-9 -26 M0 -16 L9 -26 M0 -29 L-6 -36 M0 -29 L6 -36"/></g><g transform="rotate(240)"><path class="rama" pathLength="1" d="M0 0 V-44 M0 -16 L-9 -26 M0 -16 L9 -26 M0 -29 L-6 -36 M0 -29 L6 -36"/></g><g transform="rotate(300)"><path class="rama" pathLength="1" d="M0 0 V-44 M0 -16 L-9 -26 M0 -16 L9 -26 M0 -29 L-6 -36 M0 -29 L6 -36"/></g></svg>
+    <div id="escaneo"></div>
+    <div id="anillo"></div>
+    <div id="completo"></div>
+    <div id="destello"></div>
+  </div>
+  <div id="ondaHielo"></div>
+  <div id="pulso"></div>
+  <div id="puerta">TOCA PARA ENTRAR<small>Sube el volumen</small></div>
+  <button id="saltar" class="ui" type="button">SALTAR INTRO</button>
+</div>
+
+<!-- ===== PÁGINA PRINCIPAL ===== -->
+<main id="pagina">
+  <div id="cabeza"><img id="logoArriba" src="logo.jpg" alt="Logo del clan STAY" width="140" height="140"></div>
+  <!-- Formulario de Tally (no cambiar) -->
+  <iframe data-tally-src="https://tally.so/embed/bZlOP6?alignLeft=1&hideTitle=0&transparentBackground=1&dynamicHeight=1"
+          loading="eager" title="§• STAY · Check-in del clan"></iframe>
+</main>
+
+<noscript>
+  <style>#intro{display:none}#pagina{opacity:1}</style>
+  <p style="text-align:center"><a style="color:#8fd3ff" href="https://tally.so/r/bZlOP6">Abrir el check-in del clan</a></p>
+</noscript>
+
+<script>
+{
+  /* ===================== CONFIGURACIÓN ===================== */
+  // Animación de entrada: "hielo" (Crystal Awakening), "protocolo" (Protocol Awakening), "cristales" o "estrella"
+  let ANIMACION = "hielo";
+  if (["#hielo", "#protocolo", "#cristales", "#estrella"].includes(location.hash)) ANIMACION = location.hash.slice(1);
+  const VELOCIDAD = 1;                        // 1 = normal (unos 3 s). 0.8 = más rápida, 1.2 = más lenta
+  const CON_SONIDO = false;                   // true = pide "TOCA PARA ENTRAR" y suena Ice Resonance
+  const INTRO_COMPLETA_UNA_VEZ_AL_DIA = true; // las demás visitas del día ven la versión corta
+  const COLUMNAS = 6, FILAS = 6;              // piezas de la intro "cristales"
+  /* ========================================================= */
+
+  const $ = id => document.getElementById(id);
+  const intro = $("intro"), escena = $("escena"), pagina = $("pagina"), logoArriba = $("logoArriba");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const E = "cubic-bezier(0.23,1,0.32,1)", EIO = "cubic-bezier(0.77,0,0.175,1)";
+  const T = ms => ms * VELOCIDAD;
+  const timers = [];
+  const luego = (fn, ms) => timers.push(setTimeout(fn, T(ms)));
+
+  // El formulario empieza a cargar desde el inicio
+  const frame = document.querySelector("iframe");
+  frame.src = frame.dataset.tallySrc;
+  const s = document.createElement("script");
+  s.src = "https://tally.so/widgets/embed.js";
+  s.onload = () => { try { Tally.loadEmbeds(); } catch (e) {} };
+  document.head.appendChild(s);
+
+  // ¿Ya vio la intro hoy?
+  const hoy = new Date().toDateString();
+  let yaVista = false;
+  try { yaVista = localStorage.getItem("stayIntro") === hoy; } catch (e) {}
+  const corta = reduce || (INTRO_COMPLETA_UNA_VEZ_AL_DIA && yaVista);
+
+  /* ----- Sonido sintetizado (sin archivos). Siempre activo: se desbloquea con el toque de "TOCA PARA ENTRAR" ----- */
+  let ctx = null, inicio = 0;
+  const sonidoOn = CON_SONIDO;
+  function audio() {
+    if (!sonidoOn) return null;
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx.state === "running" ? ctx : null;
+    } catch (e) { return null; }
+  }
+  function tono(f1, f2, dur, tipo, vol, retraso) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + (retraso || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // Tono con filtro (para sonidos graves y "cinematográficos")
+  function tonoFiltrado(f1, f2, dur, tipo, vol, corte, retraso) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + (retraso || 0), o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    f.type = "lowpass"; f.frequency.setValueAtTime(corte, t); f.frequency.exponentialRampToValueAtTime(Math.max(80, corte / 4), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // Ruido filtrado (soplidos, ráfagas de energía)
+  let bufRuido = null;
+  function ruido(dur, f1, f2, vol, subida, tipoFiltro, retraso) {
+    const a = audio(); if (!a) return;
+    if (!bufRuido) { bufRuido = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = bufRuido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = a.currentTime + (retraso || 0), src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = bufRuido; f.type = tipoFiltro || "bandpass"; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    if (subida) { g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+    else { g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+    src.connect(f).connect(g).connect(a.destination); src.start(t); src.stop(t + dur + 0.05);
+  }
+  /* ===== ICE RESONANCE: cristal, resonancias profundas y ecos ===== */
+  let bus = null;
+  function mezcla() {                       // compresor + reverberación + eco, creados una sola vez
+    const a = audio(); if (!a) return null;
+    if (bus) return bus;
+    const comp = a.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.25;
+    const maestro = a.createGain(); maestro.gain.value = 0.55;
+    comp.connect(maestro).connect(a.destination);
+    // reverberación espacial: respuesta de sala sintetizada (2.4 s, fría y brillante)
+    const len = Math.floor(a.sampleRate * 2.4), ir = a.createBuffer(2, len, a.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const rev = a.createConvolver(); rev.buffer = ir;
+    const revTono = a.createBiquadFilter(); revTono.type = "lowpass"; revTono.frequency.value = 3800;
+    const wet = a.createGain(); wet.gain.value = 0.55;
+    rev.connect(revTono).connect(wet).connect(comp);
+    // eco corto y profundo para el impacto
+    const eco = a.createDelay(1); eco.delayTime.value = 0.19;
+    const fb = a.createGain(); fb.gain.value = 0.22;
+    const ecoTono = a.createBiquadFilter(); ecoTono.type = "lowpass"; ecoTono.frequency.value = 1800;
+    const ecoOut = a.createGain(); ecoOut.gain.value = 0.5;
+    eco.connect(ecoTono).connect(fb).connect(eco); ecoTono.connect(ecoOut).connect(comp); ecoOut.connect(rev);
+    bus = {a, seco: comp, rev, eco};
+    return bus;
+  }
+  function salida(nodo, cuantoRev, conEco) {
+    nodo.connect(bus.seco); const r = bus.a.createGain(); r.gain.value = cuantoRev; nodo.connect(r).connect(bus.rev);
+    if (conEco) nodo.connect(bus.eco);
+  }
+  // Campana de cristal: armónicos inarmónicos como los de una barra o copa de vidrio
+  function cristal(f, vol, dur, retraso, rev, eco) {
+    const b = mezcla(); if (!b) return;
+    const a = b.a, t = a.currentTime + (retraso || 0), g = a.createGain();
+    g.gain.value = 1; salida(g, rev == null ? 0.7 : rev, eco);
+    [[1, 1], [2.756, 0.42], [5.404, 0.2], [8.933, 0.08]].forEach(([r, amp], k) => {
+      if (f * r > 7000) return;
+      const o = a.createOscillator(), e = a.createGain();
+      o.type = "sine"; o.frequency.value = f * r; o.detune.value = (Math.random() - 0.5) * 6;
+      const d = dur / (1 + k * 0.8);
+      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(vol * amp, t + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(e).connect(g); o.start(t); o.stop(t + d + 0.05);
+    });
+  }
+  // Resonancia sostenida (copa frotada): crece y se apaga suave, con vibrato lento
+  function resonancia(f, vol, subida, dura, caida, retraso, rev) {
+    const b = mezcla(); if (!b) return;
+    const a = b.a, t = a.currentTime + (retraso || 0);
+    const o = a.createOscillator(), o2 = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), filtro = a.createBiquadFilter(), g = a.createGain();
+    o.type = "sine"; o.frequency.value = f; o2.type = "triangle"; o2.frequency.value = f * 2.001;
+    lfo.frequency.value = 4.5; lg.gain.value = f * 0.004; lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    filtro.type = "lowpass"; filtro.frequency.setValueAtTime(f * 1.5, t); filtro.frequency.linearRampToValueAtTime(f * 4, t + subida);
+    const g2 = a.createGain(); g2.gain.value = 0.18;
+    o.connect(filtro); o2.connect(g2).connect(filtro); filtro.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + subida);
+    g.gain.setValueAtTime(vol, t + subida + dura); g.gain.exponentialRampToValueAtTime(0.0001, t + subida + dura + caida);
+    salida(g, rev == null ? 0.6 : rev);
+    const fin = t + subida + dura + caida + 0.05;
+    [o, o2, lfo].forEach(x => { x.start(t); x.stop(fin); });
+  }
+  // Zumbido grave de fondo con vibración ambiental suave
+  function fondoGrave(f, vol, subida, dura, caida, retraso) {
+    const b = mezcla(); if (!b) return;
+    const a = b.a, t = a.currentTime + (retraso || 0);
+    const o = a.createOscillator(), o2 = a.createOscillator(), trem = a.createOscillator(), tg = a.createGain(), filtro = a.createBiquadFilter(), g = a.createGain(), vib = a.createGain();
+    o.type = "sine"; o.frequency.value = f; o2.type = "sawtooth"; o2.frequency.value = f * 1.5; o2.detune.value = 4;
+    const g2 = a.createGain(); g2.gain.value = 0.12;
+    filtro.type = "lowpass"; filtro.frequency.value = f * 3; filtro.Q.value = 0.7;
+    trem.frequency.value = 5.5; tg.gain.value = 0.25; vib.gain.value = 1; trem.connect(tg).connect(vib.gain);
+    o.connect(filtro); o2.connect(g2).connect(filtro); filtro.connect(vib).connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + subida);
+    g.gain.setValueAtTime(vol, t + subida + dura); g.gain.exponentialRampToValueAtTime(0.0001, t + subida + dura + caida);
+    salida(g, 0.35);
+    const fin = t + subida + dura + caida + 0.05;
+    [o, o2, trem].forEach(x => { x.start(t); x.stop(fin); });
+  }
+  // Golpe grave controlado (cuerpo del impacto)
+  function golpe(f1, f2, vol, dur, retraso) {
+    const b = mezcla(); if (!b) return;
+    const a = b.a, t = a.currentTime + (retraso || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); salida(g, 0.25, true); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // Escarcha: aire frío muy suave (sin chasquidos eléctricos)
+  function aireFrio(vol, dur, retraso) {
+    const b = mezcla(); if (!b) return;
+    const a = b.a, t = a.currentTime + (retraso || 0);
+    if (!bufRuido) { bufRuido = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = bufRuido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s0 = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s0.buffer = bufRuido; f.type = "bandpass"; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(2600, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s0.connect(f).connect(g); salida(g, 0.6); s0.start(t); s0.stop(t + dur + 0.05);
+  }
+  const ICE = {
+    // 1 · DESPERTAR: cristal muy profundo, vibración ambiental y resonancia lejana
+    despertar: () => {
+      fondoGrave(55, 0.13, 0.9, 1.4, 1.3);                   // zumbido suave que se sostiene hasta el final
+      cristal(110, 0.18, 3.4, 0, 0.85);                      // campana de cristal profunda (La2)
+      cristal(659.3, 0.018, 2.4, 0.35, 1.0);                 // resonancia lejana, casi solo eco
+    },
+    // 2 · FORMACIÓN: el cristal resuena y crece con capas frías
+    formacion: () => {
+      resonancia(220, 0.045, 1.2, 0.5, 1.6, 0, 0.6);         // La3
+      resonancia(329.6, 0.03, 1.3, 0.4, 1.5, 0.15, 0.7);     // Mi4
+      resonancia(440, 0.018, 1.4, 0.3, 1.4, 0.3, 0.8);       // La4
+      aireFrio(0.022, 1.2, 0.05);
+      [[659.3, 0.2], [880, 0.5], [783.99, 0.8]].forEach(([f, d]) => cristal(f, 0.022, 1.8, d, 0.9));
+    },
+    // 3 · IMPACTO CRISTALINO: golpe grave + acorde de cristal + eco profundo
+    impacto: () => {
+      golpe(62, 36, 0.38, 1.3);                              // golpe grave suave, sin chasquido
+      cristal(110, 0.14, 3.6, 0, 0.8, true);                 // La2
+      cristal(164.8, 0.08, 3.2, 0.01, 0.8, true);            // Mi3
+      cristal(220, 0.05, 3.0, 0.02, 0.85);                   // La3
+    },
+    // 4 · RESONANCIA FINAL: eco cristalino corto y limpio
+    cierre: () => {
+      cristal(659.3, 0.025, 2.2, 0, 0.95, true);
+      cristal(440, 0.02, 2.4, 0.12, 0.95);
+    }
+  };
+  ICE.pulso = ICE.despertar; ICE.energia = ICE.formacion; ICE.escarcha = () => {};
+
+  // Estilos de sonido: "resonancia" (Ice Resonance), "cine" (tráiler) y "tecno" (electrónico simple)
+  let SONIDO_ESTILO = "resonancia";
+  const ESTILOS = {
+    resonancia: ICE,
+    cine: {
+      // latido digital: dos golpes graves suaves y un destello agudo
+      pulso: () => { tonoFiltrado(70, 45, 0.28, "sine", 0.45, 300); tonoFiltrado(70, 45, 0.28, "sine", 0.3, 300, 0.18); tono(2400, 1800, 0.12, "sine", 0.05, 0.05); },
+      // energía que se carga: soplido que sube + cristales que tintinean
+      energia: () => { ruido(0.75, 300, 6000, 0.22, true); tono(55, 110, 0.75, "sawtooth", 0.035);
+                       [1568, 2093, 2637, 3136].forEach((f, i) => tono(f, f, 0.5, "sine", 0.04, 0.12 * i)); },
+      // impacto tipo tráiler: "braam" grave + golpe + estallido de aire
+      impacto: () => { tonoFiltrado(55, 52, 1.3, "sawtooth", 0.28, 500); tonoFiltrado(110, 104, 1.1, "sawtooth", 0.12, 700);
+                       tono(60, 30, 0.8, "sine", 0.6); ruido(0.6, 1800, 200, 0.35, false, "lowpass"); },
+      // escarcha: crujido helado que se extiende y pequeños cristales
+      escarcha: () => { ruido(0.9, 3000, 9000, 0.09, true, "highpass"); [3136, 3729, 4186].forEach((f, i) => tono(f, f * 0.98, 0.25, "sine", 0.03, 0.18 + 0.2 * i)); },
+      // cierre: campana de cristal que se apaga
+      cierre: () => { tono(2637, 2637, 0.9, "sine", 0.05); tono(3951, 3951, 0.7, "sine", 0.025, 0.02); ruido(0.4, 8000, 3000, 0.03, false, "highpass"); }
+    },
+    tecno: {
+      pulso: () => { tono(1200, 600, 0.25, "sine", 0.18); },
+      energia: () => { tono(110, 880, 0.7, "sawtooth", 0.05); tono(220, 1760, 0.7, "sine", 0.04); },
+      impacto: () => { tono(90, 38, 0.55, "sine", 0.5); tono(180, 60, 0.25, "triangle", 0.2); },
+      cierre: () => { tono(1320, 1760, 0.35, "triangle", 0.06); },
+      escarcha: () => { tono(3000, 5000, 0.4, "sine", 0.03); }
+    }
+  };
+  const SONIDOS = ESTILOS[SONIDO_ESTILO];
+  const PISTA = ANIMACION === "hielo"
+    ? (SONIDO_ESTILO === "resonancia"
+        ? [[0, "despertar"], [550, "formacion"], [1950, "impacto"], [2800, "cierre"]]
+        : [[0, "pulso"], [250, "escarcha"], [650, "energia"], [1950, "impacto"], [2850, "cierre"]])
+    : [[0, "pulso"], [500, "energia"], [1200, "impacto"], [2850, "cierre"]];
+  let programados = false;
+  function programarSonidos() {
+    if (!CON_SONIDO) return;
+    programados = true;
+    const pasado = performance.now() - inicio;
+    for (const [ms, n] of PISTA) if (T(ms) >= pasado) luego(() => SONIDOS[n](), ms - pasado / VELOCIDAD);
+  }
+
+  /* ----- Final de la intro ----- */
+  let terminado = false;
+  function guardarVista() { try { localStorage.setItem("stayIntro", hoy); } catch (e) {} }
+  function terminar(saltado) {
+    if (terminado) return; terminado = true;
+    guardarVista();
+    timers.forEach(clearTimeout);
+    if (saltado) {
+      // Todo queda en su lugar al instante, sin animaciones pendientes
+      document.getAnimations().forEach(a => { try { a.cancel(); } catch (e) {} });
+      pagina.style.transition = "none";
+      pagina.classList.add("dentro");
+      logoArriba.style.visibility = "visible";
+      intro.remove();
+      return;
+    }
+    logoArriba.style.visibility = "visible";
+    pagina.classList.add("dentro");
+    intro.style.transition = "opacity 300ms ease";
+    intro.style.opacity = "0";
+    setTimeout(() => intro.remove(), 320);
+  }
+  $("saltar").addEventListener("click", e => { e.stopPropagation(); terminar(true); });
+  // Puerta: el primer toque desbloquea el sonido y arranca la intro
+  function esperarToque(arrancar) {
+    const saltar = $("saltar"), puerta = $("puerta"), pulso = $("pulso");
+    if (!CON_SONIDO) {
+      // Sin sonido: la intro arranca sola y se salta tocando la pantalla
+      puerta.remove();
+      intro.addEventListener("pointerdown", () => terminar(true));
+      arrancar();
+      return;
+    }
+    saltar.style.opacity = "0"; saltar.style.pointerEvents = "none";
+    const latido = pulso.animate([{opacity:.35, transform:"scale(.8)"},{opacity:1, transform:"scale(1.3)"},{opacity:.35, transform:"scale(.8)"}],
+                                 {duration:1600, iterations:Infinity, easing:"ease-in-out"});
+    let listo = false;
+    intro.addEventListener("pointerdown", function entrar() {
+      if (listo) return; listo = true;
+      intro.removeEventListener("pointerdown", entrar);
+      // desbloqueo de audio dentro del toque (necesario en iPhone/iPad)
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const b = ctx.createBuffer(1, 1, 22050), s0 = ctx.createBufferSource(); s0.buffer = b; s0.connect(ctx.destination); s0.start(0);
+      } catch (e) {}
+      latido.cancel();
+      puerta.animate([{opacity:1},{opacity:0}], {duration:200, fill:"forwards"});
+      saltar.style.opacity = ""; saltar.style.pointerEvents = "";
+      // La intro arranca siempre: no espera a que el audio termine de despertar
+      let yaArranco = false;
+      const go = () => { if (yaArranco) return; yaArranco = true; arrancar(); };
+      try { if (ctx && ctx.resume) ctx.resume().then(go, go); } catch (e) {}
+      setTimeout(go, 120);
+    });
+  }
+
+  /* ----- Versión corta (visitas del mismo día o movimiento reducido) ----- */
+  if (corta) {
+    intro.remove(); terminado = true; guardarVista();
+    pagina.style.transition = "opacity 300ms ease";
+    pagina.classList.add("dentro");
+    logoArriba.animate(reduce ? [{opacity:0},{opacity:1}] : [{opacity:0, transform:"scale(.9)"},{opacity:1, transform:"scale(1)"}],
+                       {duration:reduce ? 200 : 450, easing:E});
+  }
+
+  else esperarToque(() => {
+  /* ===== INTRO 0: CRYSTAL AWAKENING (el logo se congela y toma forma) ===== */
+  if (ANIMACION === "hielo") {
+    logoArriba.style.visibility = "hidden";
+    const A = (el, k, o) => el.animate(k, Object.assign({easing:E, fill:"forwards"}, o, {duration:T(o.duration), delay:T(o.delay || 0)}));
+    const capa = $("capa"), logo = $("logoIntro"), cv = $("hielo");
+    capa.style.clipPath = capa.style.webkitClipPath = "circle(50% at 50% 50%)";
+    logo.style.transform = "none";
+    logo.style.opacity = "0";
+
+    // --- Motor de congelación: un mapa dice en qué momento se congela cada zona del logo ---
+    const N = 128, campo = new Float32Array(N * N), textura = new Float32Array(N * N), chispaRnd = new Float32Array(N * N);
+    const G = 9, rnd = Array.from({length: G * G}, () => Math.random());
+    const ruidoSuave = (x, y) => {          // ruido suave para bordes orgánicos
+      const gx = x * (G - 1), gy = y * (G - 1), x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(x0 + 1, G - 1), y1 = Math.min(y0 + 1, G - 1);
+      const fx = gx - x0, fy = gy - y0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      const a = rnd[y0 * G + x0], b = rnd[y0 * G + x1], c = rnd[y1 * G + x0], d = rnd[y1 * G + x1];
+      return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
+    };
+    // Orden de congelación: centro → letras STAY → puntas de arriba → estrellas de abajo
+    const SEMILLAS = [[.5, .5, 0], [.25, .5, .10], [.75, .5, .10], [.5, .14, .22], [.17, .3, .28], [.83, .3, .28], [.5, .76, .24], [.5, .93, .34]];
+    let tmin = 1e9, tmax = -1e9;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = x / (N - 1), v = y / (N - 1);
+      let t = 1e9;
+      for (const [sx, sy, sd] of SEMILLAS) t = Math.min(t, sd + Math.hypot(u - sx, v - sy) * 1.15);
+      t += ruidoSuave(u, v) * 0.16 + Math.random() * 0.025;
+      const i = y * N + x; campo[i] = t;
+      tmin = Math.min(tmin, t); tmax = Math.max(tmax, t);
+      // textura de escarcha: vetas diagonales + grano
+      textura[i] = 0.55 + 0.25 * Math.abs(Math.sin((u * 0.8 + v * 0.6) * 38 + ruidoSuave(v, u) * 6)) + 0.2 * Math.random();
+      chispaRnd[i] = Math.random();
+    }
+    for (let i = 0; i < campo.length; i++) campo[i] = (campo[i] - tmin) / (tmax - tmin) * 0.85;
+
+    // Vetas de hielo: ramas cristalinas que crecen desde cada zona siguiendo el frente de congelación
+    const vetas = [];
+    const tEn = (u, v) => { const x = Math.max(0, Math.min(N - 1, Math.round(u * (N - 1)))), y = Math.max(0, Math.min(N - 1, Math.round(v * (N - 1)))); return campo[y * N + x]; };
+    function rama(u, v, ang, pasos, grosor) {
+      for (let k = 0; k < pasos; k++) {
+        const paso = 0.018 + Math.random() * 0.012;
+        ang += (Math.random() - 0.5) * 0.55;
+        const u2 = u + Math.cos(ang) * paso, v2 = v + Math.sin(ang) * paso;
+        if (Math.hypot(u2 - .5, v2 - .5) > .49) return;
+        vetas.push({u1: u, v1: v, u2, v2, t: tEn(u2, v2), g: grosor});
+        if (Math.random() < 0.13 && pasos - k > 3) rama(u2, v2, ang + (Math.random() < .5 ? -1 : 1) * (0.6 + Math.random() * 0.5), Math.floor((pasos - k) * 0.6), grosor * 0.6);
+        u = u2; v = v2;
+      }
+    }
+    for (const [sx, sy] of SEMILLAS) {
+      const n = 5 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < n; k++) rama(sx, sy, (k / n) * Math.PI * 2 + Math.random() * 0.5, 9 + Math.floor(Math.random() * 7), 1.6);
+    }
+
+    const mk = document.createElement("canvas"), fr = document.createElement("canvas");
+    mk.width = mk.height = fr.width = fr.height = N;
+    const mkx = mk.getContext("2d"), frx = fr.getContext("2d");
+    const mkData = mkx.createImageData(N, N), frData = frx.createImageData(N, N);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let c = null, W = 0, imgOk = false, src = null;
+    function prepararCanvas() {
+      W = Math.round(escena.clientWidth * dpr);
+      cv.width = cv.height = W;
+      c = cv.getContext("2d");
+      imgOk = logo.complete && logo.naturalWidth > 0;
+      if (imgOk) { const s = Math.min(logo.naturalWidth, logo.naturalHeight); src = [(logo.naturalWidth - s) / 2, (logo.naturalHeight - s) / 2, s, s]; }
+    }
+    function dibujar(p) {
+      if (!c || !imgOk) return;
+      const m = mkData.data, f = frData.data;
+      for (let i = 0; i < campo.length; i++) {
+        const d = p - campo[i], j = i * 4;
+        const al = d <= 0 ? 0 : Math.min(1, d / 0.035);
+        let es = d <= 0 ? 0 : Math.max(0, 1 - d / 0.24) * textura[i];                 // escarcha que luego se aclara
+        if (d > 0 && d < 0.03 && chispaRnd[i] < 0.22) es = 1;                         // destellos en el frente de hielo
+        m[j] = m[j + 1] = m[j + 2] = 255; m[j + 3] = al * 255;
+        f[j] = 215; f[j + 1] = 240; f[j + 2] = 255; f[j + 3] = es * al * 235;
+      }
+      mkx.putImageData(mkData, 0, 0); frx.putImageData(frData, 0, 0);
+      c.globalCompositeOperation = "source-over";
+      c.clearRect(0, 0, W, W);
+      c.drawImage(logo, src[0], src[1], src[2], src[3], 0, 0, W, W);
+      c.imageSmoothingEnabled = true;
+      c.globalCompositeOperation = "destination-in"; c.drawImage(mk, 0, 0, W, W);
+      c.globalCompositeOperation = "screen"; c.drawImage(fr, 0, 0, W, W);
+      // vetas de hielo: aparecen cuando pasa el frente, brillan y se apagan al aclararse el cristal
+      c.lineCap = "round";
+      for (const s of vetas) {
+        const d = p - s.t;
+        if (d <= 0 || d > 0.3) continue;
+        const a = d < 0.02 ? d / 0.02 : Math.max(0, 1 - (d - 0.02) / 0.28);
+        c.strokeStyle = `rgba(225,246,255,${(a * 0.85).toFixed(3)})`;
+        c.lineWidth = s.g * dpr;
+        c.beginPath(); c.moveTo(s.u1 * W, s.v1 * W); c.lineTo(s.u2 * W, s.v2 * W); c.stroke();
+      }
+      c.globalCompositeOperation = "source-over";
+    }
+
+    // --- Línea de tiempo ---
+    function empezar() {
+      prepararCanvas();
+      if (!imgOk) { logo.style.opacity = "1"; }
+      inicio = performance.now();
+      programarSonidos();
+
+      // 1 · Luz azul en el centro (0–400 ms)
+      A($("pulso"), [{opacity:0, transform:"scale(.2)"},{opacity:1, transform:"scale(1.6)", offset:.5},{opacity:1, transform:"scale(1)"}], {duration:380});
+      A($("luz"), [{opacity:0},{opacity:1}], {duration:800, delay:120});
+
+      // 2 · Onda de escarcha, copo de hielo y partículas (250–1300 ms)
+      A($("ondaHielo"), [{opacity:0, transform:"scale(.08)"},{opacity:.95, offset:.25},{opacity:0, transform:"scale(1.7)"}], {duration:950, delay:250});
+      document.querySelectorAll(".rama").forEach((r, i) => A(r, [{strokeDashoffset:1},{strokeDashoffset:0}], {duration:520, delay:300 + (i % 3) * 30}));
+      A($("copo"), [{opacity:0, transform:"scale(.7) rotate(-8deg)"},{opacity:.9, transform:"scale(1) rotate(0deg)", offset:.4},{opacity:0, transform:"scale(1.15) rotate(6deg)"}], {duration:1100, delay:280});
+      const R = escena.clientWidth;
+      for (let k = 0; k < 26; k++) {
+        const ch = document.createElement("div"); ch.className = "chispa"; intro.appendChild(ch);
+        const ang = Math.random() * Math.PI * 2, d1 = R * (0.08 + Math.random() * 0.1), d2 = R * (0.45 + Math.random() * 0.45), sc = 0.6 + Math.random() * 1.2;
+        A(ch, [{opacity:0, transform:`translate(${Math.cos(ang) * d1}px,${Math.sin(ang) * d1}px) scale(${sc})`},{opacity:1, offset:.2},
+               {opacity:0, transform:`translate(${Math.cos(ang) * d2}px,${Math.sin(ang) * d2}px) scale(${sc * .4})`}],
+          {duration:900 + Math.random() * 500, delay:260 + Math.random() * 380});
+      }
+      A($("pulso"), [{opacity:1},{opacity:0}], {duration:350, delay:700});
+
+      // 3 · El logo se congela por zonas hasta revelarse (600–1500 ms) + la escarcha se aclara
+      A($("halo"), [{opacity:0},{opacity:1}], {duration:700, delay:650});
+      const t0 = performance.now() + T(550), dur = T(1000), FIN = 1.12;
+      (function bucle(ahora) {
+        if (terminado) return;
+        const x = Math.max(0, Math.min(1, (ahora - t0) / dur));
+        const p = (x * x * (3 - 2 * x) * 0.6 + x * 0.4) * 0.88 + Math.max(0, (ahora - t0 - dur) / T(350)) * (FIN - 0.88);
+        if (ahora >= t0) dibujar(Math.min(p, FIN));
+        if (p < FIN) requestAnimationFrame(bucle);
+      })(performance.now());
+
+      // 4 · Reflejo blanco azulado que recorre letras, puntas y estrellas (1480–2030 ms)
+      A($("barrido"), [{opacity:0, transform:"translateX(-160%) skewX(-18deg)"},{opacity:1, offset:.15},{opacity:1, offset:.85},{opacity:0, transform:"translateX(330%) skewX(-18deg)"}],
+        {duration:560, delay:1480, easing:EIO});
+
+      // 5 · Impacto energético violeta y azul (1950 ms)
+      const dest = $("destello");
+      dest.style.background = "radial-gradient(circle at 50% 50%,rgba(170,120,255,.6),rgba(143,211,255,.35) 35%,rgba(143,211,255,0) 60%)";
+      A(dest, [{opacity:0, transform:"scale(.8)"},{opacity:.85, offset:.2},{opacity:0, transform:"scale(1.2)"}], {duration:520, delay:1950});
+      A($("onda"), [{opacity:.9, transform:"scale(.8)"},{opacity:0, transform:"scale(1.5)"}], {duration:750, delay:1960});
+      A(capa, [{transform:"scale(1.05)"},{transform:"translate(-3px,1px) scale(1.01)", offset:.3},{transform:"translate(2px,-1px)", offset:.6},{transform:"translate(0,0) scale(1)"}],
+        {duration:360, delay:1950, fill:"none"});
+
+      // 6 · El logo se acomoda arriba (140 px) y aparece el formulario (2100–3000 ms)
+      luego(() => {
+        if (imgOk) dibujar(FIN);
+        const de = escena.getBoundingClientRect(), a = logoArriba.getBoundingClientRect();
+        const esc = a.width / de.width;
+        const dx = (a.left + a.width / 2) - (de.left + de.width / 2), dy = (a.top + a.height / 2) - (de.top + de.height / 2);
+        A(escena, [{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx}px,${dy}px) scale(${esc})`}], {duration:900, easing:EIO});
+        A($("vineta"), [{opacity:1},{opacity:0}], {duration:450});
+        A($("halo"), [{opacity:1},{opacity:0}], {duration:500});
+        A($("anillo"), [{opacity:0},{opacity:1}], {duration:500, delay:300});
+        A($("luz"), [{opacity:1},{opacity:0}], {duration:600});
+        A($("fondo"), [{opacity:1},{opacity:0}], {duration:700, delay:150});
+        document.querySelectorAll("#intro .ui").forEach(b => { b.style.opacity = "0"; });
+        pagina.style.transition = `opacity ${T(700)}ms ${E}`;
+        pagina.classList.add("dentro");
+      }, 2100);
+      luego(() => terminar(false), 3050);
+    }
+    // Espera a que el logo esté cargado (máx. 1.5 s) antes de empezar
+    const cargado = (logo.decode ? logo.decode() : Promise.resolve()).catch(() => {});
+    Promise.race([cargado, new Promise(r => setTimeout(r, 1500))]).then(() => { if (!terminado) empezar(); });
+  }
+
+  /* ===== INTRO 1: PROTOCOL AWAKENING ===== */
+  else if (ANIMACION === "protocolo") {
+    logoArriba.style.visibility = "hidden";
+    inicio = performance.now();
+    programarSonidos();
+    const A = (el, k, o) => el.animate(k, Object.assign({easing:E, fill:"forwards"}, o, {duration:T(o.duration), delay:T(o.delay || 0)}));
+    const capa = $("capa"), logo = $("logoIntro");
+
+    // ESCENA 1 · ACTIVACIÓN (0–500 ms)
+    A($("pulso"), [{opacity:0, transform:"scale(.2)"},{opacity:1, transform:"scale(1.5)", offset:.5},{opacity:1, transform:"scale(1)"}], {duration:380});
+    document.querySelectorAll(".linea").forEach(l => A(l, [{opacity:0, transform:"scaleX(0)"},{opacity:.9, transform:"scaleX(1)"}], {duration:420, delay:90}));
+    A($("luz"), [{opacity:0},{opacity:1}], {duration:700, delay:100});
+    document.querySelectorAll(".esquina").forEach((q, i) => A(q, [{opacity:0, transform:"scale(1.6)"},{opacity:.9, transform:"scale(1)"}], {duration:380, delay:180 + i * 40}));
+
+    // ESCENA 2 · DESPERTAR (500–1200 ms)
+    const revela = [];
+    for (let k = 0; k <= 6; k++) { const r = (k / 6) * 50; revela.push({clipPath:`circle(${r.toFixed(1)}% at 50% 50%)`}); }
+    A(capa, revela, {duration:700, delay:500, easing:EIO});
+    A(logo, [{transform:"scale(1.15)"},{transform:"scale(1)"}], {duration:800, delay:500});
+    A($("halo"), [{opacity:0},{opacity:1}], {duration:600, delay:550});
+    A($("escaneo"), [{opacity:0, transform:"translateY(0)"},{opacity:1, offset:.15},{opacity:1, offset:.85},{opacity:0, transform:`translateY(${escena.clientHeight}px)`}], {duration:650, delay:520, easing:"linear"});
+    A($("pulso"), [{opacity:1},{opacity:0}], {duration:300, delay:650});
+    document.querySelectorAll(".linea").forEach(l => A(l, [{opacity:.9},{opacity:0}], {duration:400, delay:800}));
+
+    // ESCENA 3 · IMPACTO (1200–2100 ms)
+    A(capa, [{transform:"scale(1.045)"},{transform:"translate(-3px,1px) scale(1.01)", offset:.25},{transform:"translate(3px,-1px)", offset:.45},
+             {transform:"translate(-1px,1px)", offset:.65},{transform:"translate(0,0) scale(1)"}], {duration:420, delay:1200, fill:"none"});
+    A($("destello"), [{opacity:0},{opacity:.75, offset:.2},{opacity:0}], {duration:550, delay:1200});
+    A($("onda"), [{opacity:.85, transform:"scale(.75)"},{opacity:0, transform:"scale(1.45)"}], {duration:800, delay:1220});
+    A($("barrido"), [{opacity:0, transform:"translateX(-160%) skewX(-18deg)"},{opacity:1, offset:.15},{opacity:1, offset:.85},{opacity:0, transform:"translateX(330%) skewX(-18deg)"}],
+      {duration:700, delay:1350, easing:EIO});
+
+    // ESCENA 4 · TRANSICIÓN (2100–3000 ms): el logo viaja a su lugar arriba
+    luego(() => {
+      const de = escena.getBoundingClientRect(), a = logoArriba.getBoundingClientRect();
+      const esc = a.width / de.width;
+      const dx = (a.left + a.width / 2) - (de.left + de.width / 2);
+      const dy = (a.top + a.height / 2) - (de.top + de.height / 2);
+      A(escena, [{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx}px,${dy}px) scale(${esc})`}], {duration:900, easing:EIO});
+      A(capa, [{clipPath:"circle(50% at 50% 50%)"},{clipPath:"circle(50% at 50% 50%)"}], {duration:500, easing:E});
+      A($("vineta"), [{opacity:1},{opacity:0}], {duration:450});
+      A($("halo"), [{opacity:1},{opacity:0}], {duration:500});
+      document.querySelectorAll(".esquina").forEach(q => A(q, [{opacity:.9},{opacity:0}], {duration:300}));
+      A($("anillo"), [{opacity:0},{opacity:1}], {duration:500, delay:300});
+      A($("luz"), [{opacity:1},{opacity:0}], {duration:600});
+      A($("fondo"), [{opacity:1},{opacity:0}], {duration:700, delay:150});
+      document.querySelectorAll("#intro .ui").forEach(b => { b.style.opacity = "0"; });
+      pagina.style.transition = `opacity ${T(700)}ms ${E}`;
+      pagina.classList.add("dentro");
+    }, 2100);
+    luego(() => terminar(false), 3050);
+  }
+
+  /* ===== INTRO 2: ESTRELLA DE ENERGÍA ===== */
+  else if (ANIMACION === "estrella") {
+    const add = (id, cls) => { const d = document.createElement("div"); if (id) d.id = id; if (cls) d.className = cls; escena.appendChild(d); return d; };
+    const revelado = add("revelado");
+    const rayos = [0, 45, 90, 135].map(a => { const r = add(null, "rayo"); r.style.rotate = a + "deg"; return r; });
+    const pulso = $("pulso");
+    pulso.animate([{opacity:0, transform:"scale(.2)"},{opacity:1, transform:"scale(1.4)", offset:.6},{opacity:1, transform:"scale(1)"}], {duration:420, easing:E, fill:"forwards"});
+    rayos.forEach((r, i) => r.animate([{opacity:0, transform:"scaleX(0)"},{opacity:1, transform:"scaleX(1)", offset:.55},{opacity:0, transform:"scaleX(1.1)"}],
+                   {duration:700, delay:220 + i * 40, easing:E, fill:"forwards"}));
+    const PUNTAS = 8, PASOS = 10, frames = [];
+    for (let k = 0; k <= PASOS; k++) {
+      const t = k / PASOS, R = 3 + t * 150, r = R * .45, giro = t * 90, pts = [];
+      for (let i = 0; i < PUNTAS * 2; i++) {
+        const a = (giro - 90 + i * 180 / PUNTAS) * Math.PI / 180, rr = i % 2 ? r : R;
+        pts.push(`${(50 + rr * Math.cos(a)).toFixed(2)}% ${(50 + rr * Math.sin(a)).toFixed(2)}%`);
+      }
+      frames.push({clipPath:`polygon(${pts.join(",")})`, opacity: t < .1 ? t * 10 : 1});
+    }
+    revelado.animate(frames, {duration:1000, delay:450, easing:EIO, fill:"forwards"});
+    revelado.animate([{transform:"scale(1.12)"},{transform:"scale(1)"}], {duration:1000, delay:450, easing:E, fill:"forwards"});
+    pulso.animate([{opacity:1},{opacity:0}], {duration:300, delay:900, fill:"forwards"});
+    luego(() => {
+      $("onda").animate([{opacity:.9, transform:"scale(.6)"},{opacity:0, transform:"scale(1.5)"}], {duration:800, easing:E, fill:"forwards"});
+      $("destello").animate([{opacity:0},{opacity:.9, offset:.25},{opacity:0}], {duration:700, easing:E, fill:"forwards"});
+      escena.animate([{transform:"scale(1)"},{transform:"scale(1.05)"},{transform:"scale(1)"}], {duration:450, easing:EIO});
+    }, 1400);
+    luego(() => terminar(false), 2400);
+  }
+
+  /* ===== INTRO 3: CRISTALES ===== */
+  else {
+    const completo = $("completo"), piezas = [];
+    const w = 100 / COLUMNAS, h = 100 / FILAS;
+    for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLUMNAS; c++) {
+      const x0 = c * w, y0 = r * h, x1 = x0 + w, y1 = y0 + h;
+      const tris = ((r + c) % 2 === 0)
+        ? [[[x0,y0],[x1,y0],[x1,y1]], [[x0,y0],[x1,y1],[x0,y1]]]
+        : [[[x1,y0],[x1,y1],[x0,y1]], [[x0,y0],[x1,y0],[x0,y1]]];
+      for (const t of tris) {
+        const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
+        const d = document.createElement("div");
+        d.className = "pieza";
+        const k = 1.02, poly = t.map(([x, y]) => `${(cx + (x - cx) * k).toFixed(2)}% ${(cy + (y - cy) * k).toFixed(2)}%`).join(",");
+        d.style.clipPath = d.style.webkitClipPath = `polygon(${poly})`;
+        d.style.transformOrigin = `${cx}% ${cy}%`;
+        escena.insertBefore(d, completo);
+        piezas.push({d, cx, cy});
+      }
+    }
+    let maxFin = 0;
+    for (const p of piezas) {
+      const dx = p.cx - 50, dy = p.cy - 50, dist = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx) + (Math.random() - .5) * .9;
+      const lejos = 140 + Math.random() * 120, rot = (Math.random() - .5) * 220;
+      const delay = 80 + dist * 13 + Math.random() * 120, dur = 650 + Math.random() * 200;
+      p.d.animate([
+        {transform:`translate(${Math.cos(ang) * lejos}%,${Math.sin(ang) * lejos}%) rotate(${rot}deg) scale(.6)`, opacity:0},
+        {opacity:1, offset:.35},
+        {transform:"translate(0,0) rotate(0) scale(1)", opacity:1}
+      ], {duration:dur, delay, easing:E, fill:"forwards"});
+      maxFin = Math.max(maxFin, delay + dur);
+    }
+    luego(() => {
+      completo.animate([{opacity:0},{opacity:1}], {duration:180, easing:"ease", fill:"forwards"});
+      $("destello").animate([{opacity:0, transform:"scale(.7)"},{opacity:1, offset:.3},{opacity:0, transform:"scale(1.25)"}], {duration:700, easing:E, fill:"forwards"});
+      escena.animate([{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}], {duration:500, easing:EIO});
+    }, maxFin);
+    luego(() => terminar(false), maxFin + 900);
+  }
+  });
+}
+</script>
+</body>
+</html>
